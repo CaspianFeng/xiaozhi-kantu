@@ -13,6 +13,7 @@ import {
   FlipVertical,
   FolderKanban,
   FolderSearch,
+  Image as ImageIcon,
   Info,
   Languages,
   LayoutGrid,
@@ -71,6 +72,7 @@ interface BottomToolbarProps {
   onOpenCompare: () => void;
   onOpenCollage: () => void;
   onOpenPdfTools: () => void;
+  onQuickRegisterThumbnails: () => void;
   onToggleFilmstrip: () => void;
   onToggleInfo: () => void;
   onCopyImage: () => void;
@@ -115,6 +117,7 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
   onOpenCompare,
   onOpenCollage,
   onOpenPdfTools,
+  onQuickRegisterThumbnails,
   onToggleFilmstrip,
   onToggleInfo,
   onCopyImage,
@@ -374,6 +377,17 @@ export const BottomToolbar: React.FC<BottomToolbarProps> = ({
               >
                 <FolderKanban size={14} strokeWidth={1.75} />
                 <span>语义搜图与批量整理</span>
+              </button>
+              <div className="apple-menu-sep" />
+              <button
+                className="apple-menu-item"
+                onClick={() => {
+                  setOpenMenu(null);
+                  onQuickRegisterThumbnails();
+                }}
+              >
+                <ImageIcon size={14} strokeWidth={1.75} />
+                <span>一键关联文件缩略图 (29格式)</span>
               </button>
             </div>
           )}

@@ -99,6 +99,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Settings size={16} strokeWidth={1.75} style={{ color: 'var(--text-secondary)' }} />
             <span>偏好设置</span>
+            <span className="pill-tag">v1.1.0</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div className="apple-segmented">
@@ -158,16 +159,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 <p style={{ fontSize: 12.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-                  启用后，Windows 文件资源管理器将直接为 <strong>PSD、PSB、AI、PDF、SVG、WebP、HEIC/HEIF、TIFF、AVIF、TGA</strong>{' '}
-                  等设计和专业源文件生成实时缩略图（采用当前用户级 HKCU COM 注册，无需破坏系统原有设置）。
+                  一键关联后，Windows 文件资源管理器将直接为以下 <strong>29 种格式</strong>生成高清缩略图（采用当前用户级 HKCU COM 注册，
+                  <strong>绝不改动 Photoshop / Illustrator / Acrobat 等默认打开方式</strong>）：
                 </p>
+
+                <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.7, background: 'var(--bg-surface)', padding: '8px 10px', borderRadius: 8, border: '0.5px solid var(--border)' }}>
+                  <div><strong>设计 / 矢量 / 文档：</strong>PSD · PSB · AI · EPS · PDF · SVG · SVGZ</div>
+                  <div><strong>现代网页 / 手机：</strong>WebP · AVIF · HEIC · HEIF · JFIF · JPE · JXL</div>
+                  <div><strong>位图 / 印刷 / 图标：</strong>TIF · TIFF · TGA · ICO · CUR · BMP</div>
+                  <div><strong>主流相机 RAW：</strong>CR2 · CR3 · NEF · ARW · DNG · ORF · RW2 · RAF · PEF</div>
+                </div>
 
                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
                   <div>DLL 组件状态：{thumbStatus?.dllBuilt ? `已编译就绪 (${thumbStatus.dllPath})` : '首次启用时将自动编译'}</div>
                   <div>COM CLSID：{thumbStatus?.clsid}</div>
                   {thumbStatus && thumbStatus.registeredExtensions.length > 0 && (
                     <div style={{ marginTop: 4 }}>
-                      已接管格式：{thumbStatus.registeredExtensions.join('  ')}
+                      已关联 ({thumbStatus.registeredExtensions.length} 种)：{thumbStatus.registeredExtensions.join('  ')}
                     </div>
                   )}
                 </div>
@@ -175,7 +183,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div style={{ display: 'flex', gap: 10, marginTop: 6 }}>
                   <button className="btn btn-primary" disabled={busy} onClick={handleRegister}>
                     {busy ? <Loader2 size={14} style={{ animation: 'spin 0.9s linear infinite' }} /> : <CheckCircle2 size={14} />}
-                    <span>{thumbStatus?.registered ? '重新注册并刷新缩略图缓存' : '一键启用资源管理器缩略图'}</span>
+                    <span>{thumbStatus?.registered ? '一键重新关联 29 种格式缩略图并刷新缓存' : '一键关联全部 29 种格式文件缩略图'}</span>
                   </button>
                   {thumbStatus?.registered && (
                     <button className="btn btn-danger" disabled={busy} onClick={handleUnregister}>

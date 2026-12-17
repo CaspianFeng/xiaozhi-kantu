@@ -771,6 +771,15 @@ export default function App() {
             onOpenCompare={handleOpenCompare}
             onOpenCollage={() => setShowCollage(true)}
             onOpenPdfTools={() => setShowPdfTools(true)}
+            onQuickRegisterThumbnails={async () => {
+              try {
+                showToast('正在一键关联 29 种格式资源管理器缩略图...');
+                const res = await window.kantu.registerThumbnails();
+                showToast(`已成功关联 ${res.status.registeredExtensions.length} 种格式缩略图（不影响默认打开软件）`);
+              } catch (err: any) {
+                showToast(`缩略图关联失败：${err?.message || err}`);
+              }
+            }}
             onToggleFilmstrip={() => updateSettings({ showFilmstrip: !settings.showFilmstrip })}
             onToggleInfo={() => setShowInfo((v) => !v)}
             onCopyImage={handleCopyImage}

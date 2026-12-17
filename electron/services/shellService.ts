@@ -12,7 +12,12 @@ export interface ThumbnailExtensionStatus {
 }
 
 export const THUMBNAIL_CLSID = '{A7E4C910-5B32-4F8A-9C1D-8E2F4A6B1024}';
-export const THUMBNAIL_EXTENSIONS = ['.psd', '.psb', '.ai', '.pdf', '.svg', '.webp', '.heic', '.heif', '.tif', '.tiff', '.avif', '.tga'];
+export const THUMBNAIL_EXTENSIONS = [
+  '.psd', '.psb', '.ai', '.eps', '.pdf', '.svg', '.svgz',
+  '.webp', '.avif', '.heic', '.heif', '.jfif', '.jpe', '.jxl',
+  '.tif', '.tiff', '.tga', '.ico', '.cur', '.bmp',
+  '.cr2', '.cr3', '.nef', '.arw', '.dng', '.orf', '.rw2', '.raf', '.pef',
+];
 
 /**
  * Resolves paths safely inside app.asar.unpacked when running as a packaged app
@@ -53,7 +58,7 @@ export async function getThumbnailExtensionStatus(appRoot: string): Promise<Thum
   const checkCmd = `
     $clsid = '${THUMBNAIL_CLSID}'
     $exists = (Test-Path "HKCU:\\Software\\Classes\\CLSID\\$clsid") -or (Test-Path "HKLM:\\Software\\Classes\\CLSID\\$clsid")
-    $exts = @('.psd','.psb','.ai','.pdf','.svg','.webp','.heic','.heif','.tif','.tiff','.avif','.tga')
+    $exts = @(${THUMBNAIL_EXTENSIONS.map((e) => `'${e}'`).join(',')})
     $regExts = @()
     foreach ($e in $exts) {
       $p1 = "HKCU:\\Software\\Classes\\$e\\ShellEx\\{e357fccd-a995-4576-b01f-234630154e96}"

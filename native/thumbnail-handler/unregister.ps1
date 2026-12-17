@@ -9,7 +9,12 @@ if (Test-Path $clsidKey) {
   Remove-Item -Path $clsidKey -Recurse -Force
 }
 
-$extensions = @(".psd", ".psb", ".ai", ".pdf", ".svg", ".webp", ".heic", ".heif", ".tif", ".tiff", ".avif", ".tga")
+$extensions = @(
+  ".psd", ".psb", ".ai", ".eps", ".pdf", ".svg", ".svgz",
+  ".webp", ".avif", ".heic", ".heif", ".jfif", ".jpe", ".jxl",
+  ".tif", ".tiff", ".tga", ".ico", ".cur", ".bmp",
+  ".cr2", ".cr3", ".nef", ".arw", ".dng", ".orf", ".rw2", ".raf", ".pef"
+)
 foreach ($ext in $extensions) {
   foreach ($base in @("HKCU:\Software\Classes\$ext", "HKCU:\Software\Classes\SystemFileAssociations\$ext")) {
     $extShellEx = "$base\ShellEx\$thumbHandlerGuid"

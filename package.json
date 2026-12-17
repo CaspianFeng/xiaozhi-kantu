@@ -1,6 +1,6 @@
 {
   "name": "kantu-pro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "小智看图 — 全格式看图、标注编辑、格式转换压缩、PDF 原生直取、离线 PaddleOCR、一键水印与 AI 助手",
   "main": "dist-electron/main.js",
   "scripts": {

@@ -26,7 +26,7 @@ New-Item -Path $inprocKey -Force | Out-Null
 Set-ItemProperty -Path $inprocKey -Name "(default)" -Value "mscoree.dll"
 Set-ItemProperty -Path $inprocKey -Name "ThreadingModel" -Value "Both"
 Set-ItemProperty -Path $inprocKey -Name "Class" -Value "KantuPro.ShellExtension.KantuThumbnailProvider"
-Set-ItemProperty -Path $inprocKey -Name "Assembly" -Value "KantuThumbnailHandler, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"
+Set-ItemProperty -Path $inprocKey -Name "Assembly" -Value "KantuThumbnailHandler, Version=1.1.0.0, Culture=neutral, PublicKeyToken=null"
 Set-ItemProperty -Path $inprocKey -Name "RuntimeVersion" -Value "v4.0.30319"
 Set-ItemProperty -Path $inprocKey -Name "CodeBase" -Value $codeBase
 
@@ -37,7 +37,12 @@ function Bind-ThumbnailProvider([string]$classPath) {
   Set-ItemProperty -Path $shellExPath -Name "(default)" -Value $clsid
 }
 
-$extensions = @(".psd", ".psb", ".ai", ".pdf", ".svg", ".webp", ".heic", ".heif", ".tif", ".tiff", ".avif", ".tga")
+$extensions = @(
+  ".psd", ".psb", ".ai", ".eps", ".pdf", ".svg", ".svgz",
+  ".webp", ".avif", ".heic", ".heif", ".jfif", ".jpe", ".jxl",
+  ".tif", ".tiff", ".tga", ".ico", ".cur", ".bmp",
+  ".cr2", ".cr3", ".nef", ".arw", ".dng", ".orf", ".rw2", ".raf", ".pef"
+)
 $genericHtmlProgIds = @("MSEdgeHTM", "ChromeHTML", "FirefoxHTML", "IE.AssocFile.HTM", "Applications\msedge.exe")
 
 foreach ($ext in $extensions) {
@@ -53,10 +58,10 @@ foreach ($ext in $extensions) {
   }
 }
 
-# 3. Also bind installed Photoshop / Illustrator / Acrobat ProgIds proactively so switching default app to PS/AI keeps thumbnails working
+# 3. Also bind installed Photoshop / Illustrator / Acrobat / Foxit / WPS PDF ProgIds proactively
 $proactiveProgIds = @(
   Get-ChildItem "Registry::HKEY_CLASSES_ROOT" -ErrorAction SilentlyContinue |
-    Where-Object { $_.PSChildName -match '^(Photoshop\.Image(\.\d+)?|Photoshop\.LargeDocumentFormat(\.\d+)?|Adobe\.Illustrator(\.\d+)?|AcroExch\.Document(\.DC)?|MSEdgePDF)$' } |
+    Where-Object { $_.PSChildName -match '^(Photoshop\.Image(\.\d+)?|Photoshop\.LargeDocumentFormat(\.\d+)?|Adobe\.Illustrator(\.\d+)?|AcroExch\.Document(\.DC)?|MSEdgePDF|Foxit.*PDF|WPS\.PDF(\.\d+)?)$' } |
     Select-Object -ExpandProperty PSChildName
 )
 foreach ($pidName in ($proactiveProgIds | Select-Object -Unique)) {

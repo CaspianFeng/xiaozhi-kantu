@@ -170,7 +170,32 @@ async function main() {
     }
   }
 
-  // SVG, WebP, AVIF, PNG, JPG, GIF, etc.
+  if (ext === '.svgz') {
+    const zlib = require('zlib');
+    const svgBuf = zlib.gunzipSync(buf);
+    await sharp(svgBuf)
+      .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+      .png()
+      .toFile(outputPath);
+    return;
+  }
+
+  if (['.cr2', '.cr3', '.nef', '.arw', '.dng', '.orf', '.rw2', '.raf', '.pef'].includes(ext)) {
+    const start = buf.indexOf(Buffer.from([0xff, 0xd8, 0xff]), 16);
+    if (start >= 0) {
+      const end = buf.indexOf(Buffer.from([0xff, 0xd9]), start + 3);
+      if (end > start) {
+        await sharp(buf.subarray(start, end + 2))
+          .rotate()
+          .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+          .png()
+          .toFile(outputPath);
+        return;
+      }
+    }
+  }
+
+  // SVG, WebP, AVIF, PNG, JPG, GIF, JFIF, etc.
   await sharp(buf, { animated: false })
     .rotate()
     .resize(size, size, { fit: 'inside', withoutEnlargement: true })

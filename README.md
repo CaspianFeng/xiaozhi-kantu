@@ -3,6 +3,7 @@
   <h1>小智看图 (XiaoZhi Image Viewer)</h1>
   <p><strong>极简、无广告的 Windows 全格式看图、设计源文件分层预览、微信风格标注与 AI 图像处理桌面软件</strong></p>
   <p>
+    <img src="https://img.shields.io/badge/Version-v1.1.0-0A84FF?style=flat-square" alt="Version" />
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0A84FF?style=flat-square" alt="Platform" />
     <img src="https://img.shields.io/badge/Electron-33-47848F?style=flat-square" alt="Electron" />
     <img src="https://img.shields.io/badge/React-18%20%2B%20TypeScript-61DAFB?style=flat-square" alt="React" />
@@ -19,7 +20,7 @@
 - **微信风格矢量标注编辑**：画框、椭圆、箭头、自动序号 `①②③`、画笔、荧光笔、行内文字、裁剪，以及涂抹/框选像素与高斯模糊马赛克。
 - **实用图像工具箱**：一键加文字/Logo 防盗水印（支持批量）、单张/批量格式转换与**按目标 KB 精准压缩**、文档漂白与离线抠图（证件照换底/提红章签名）、拼长图与九宫格、PDF 合并与批量导图。
 - **四引擎文字提取（OCR）与 AI 助手**：内置 **PDF 原生提取 + 离线 PaddleOCR (PP-OCRv4) + Windows OCR + AI 视觉识字**；支持接入 **DeepSeek / OpenAI / Gemini / 兼容接口**，提供**一键原位图片翻译**、AI 修图去水印、隐私自动打码、发票表格转 Excel、文件夹语义搜图与智能批量重命名。
-- **Windows 深度集成**：一键注册资源管理器原生缩略图扩展（支持 PSD / AI / PDF / SVG / WebP / HEIC / TIFF 等）与右键快捷菜单。
+- **Windows 深度集成（一键关联 29 种格式缩略图）**：支持在底部「工具」菜单或「偏好设置」中**一键关联 29 种格式资源管理器缩略图**（PSD / PSB / AI / EPS / PDF / SVG / SVGZ / WebP / AVIF / HEIC / TIFF / TGA / ICO / 相机 RAW 等），**绝不改动 Photoshop / Illustrator / Acrobat 等默认打开软件**，并提供右键快捷菜单。
 
 ---
 
@@ -101,8 +102,8 @@
 
 - **文档漂白与离线抠图**：彩色文档漂白（去纸张底灰同时保留红章蓝字）、黑白扫描件增强；100% 离线去除纯色背景（一键换纯白/证件蓝/证件红底）、一键提取透明电子红章与手写电子签名。
 - **拼图与 PDF 工具**：纵向无缝拼长图、横向拼接、2×N 双列网格、3×3 九宫格；多张图片一键合并为 PDF（A4 竖版 / 横版 / 原图尺寸）以及 PDF 指定页码批量导图。
-- **Windows 资源管理器集成**：在「偏好设置 → 系统集成」中可一键启用：
-  - **原生缩略图扩展 (`IThumbnailProvider`)**：在 Windows 文件夹直接显示 PSD、PSB、AI、PDF、SVG、WebP、HEIC、TIFF、AVIF、TGA 缩略图；
+- **Windows 资源管理器集成**：在底部「工具」菜单或「偏好设置 → 系统集成」中可一键启用：
+  - **一键关联 29 种格式原生缩略图扩展 (`IThumbnailProvider`)**：覆盖 PSD / PSB / AI / EPS / PDF / SVG / SVGZ、WebP / AVIF / HEIC / JFIF / JXL、TIFF / TGA / ICO / CUR / BMP 以及主流相机 RAW（CR2 / CR3 / NEF / ARW / DNG / ORF / RW2 / RAF / PEF），**仅接管缩略图显示，不改动 Photoshop / AI / Acrobat 等默认打开软件**；
   - **右键快捷菜单**：右键任意图片或设计源稿即可直达格式转换、添加水印、文字提取。
 
 ![偏好设置与 Windows 系统集成](docs/screenshots/07-settings.png)
@@ -149,6 +150,17 @@ pnpm run dist:portable
 
 ---
 
-## 五、开源协议
+## 五、更新日志
+
+完整迭代记录请查看 [CHANGELOG.md](CHANGELOG.md)：
+
+- **v1.1.0 (2026-12-17)**：资源管理器缩略图范围扩展至 **29 种格式**（新增 EPS / SVGZ / JXL / ICO / CUR / BMP 及 9 种相机 RAW 毫秒级预览）；新增底部工具栏与设置页「一键关联文件缩略图」；修复与 Photoshop / AI / Acrobat / Edge 默认打开方式共存及进程隔离问题；规范语义化版本号。
+- **v1.0.2 (2026-12-17)**：彻底修复缩放发虚问题（真实尺寸高精度重采样 + 物理像素对齐）；新增 PDF/AI 放大后自动高清矢量重绘。
+- **v1.0.1 (2026-12-16)**：接入 `ag-psd` 全面升级 PSD 实时分层查看（独显 / 开关 / 单层导出 PNG）；API Key Windows DPAPI 本地加密；标注编辑器零拷贝防爆内存及全量安全/性能审计修复。
+- **v1.0.0 (2026-12-15)**：首个开源版本发布（全格式看图、微信风格标注、水印、格式转换与按 KB 压缩、离线 PaddleOCR + PDF 原生直取、AI 原位翻译与修图、Windows 系统集成）。
+
+---
+
+## 六、开源协议
 
 本项目基于 [MIT License](LICENSE) 开源，欢迎 Star、Fork 与提交 Pull Request。

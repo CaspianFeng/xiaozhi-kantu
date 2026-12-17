@@ -10,9 +10,9 @@ using System.Runtime.InteropServices.ComTypes;
 using System.Security.Cryptography;
 using System.Text;
 
-[assembly: AssemblyTitle("KantuPro Thumbnail Handler")]
-[assembly: AssemblyDescription("Windows Explorer IThumbnailProvider for PSD, AI, PDF, SVG, WebP, HEIC, TIFF, AVIF, TGA")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyTitle("XiaoZhiKantu Thumbnail Handler")]
+[assembly: AssemblyDescription("Windows Explorer IThumbnailProvider for PSD, PSB, AI, EPS, PDF, SVG, SVGZ, WebP, HEIC, AVIF, TIFF, TGA, ICO, and Camera RAW")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: ComVisible(true)]
 
 namespace KantuPro.ShellExtension
@@ -176,14 +176,32 @@ namespace KantuPro.ShellExtension
                 return null;
             }
 
-            // 2. Skip formats that GDI+ cannot decode natively (PDF, AI, SVG, WebP, HEIC, AVIF)
+            // 2. Skip formats that GDI+ cannot decode natively (PDF, AI, EPS, SVG, SVGZ, WebP, HEIC, AVIF)
             if (IsAsciiPrefix(data, "%PDF") || IsAsciiPrefix(data, "%!PS") || IsAsciiPrefix(data, "RIFF") ||
-                LooksLikeSvg(data) || LooksLikeHeifOrAvif(data))
+                LooksLikeSvg(data) || LooksLikeHeifOrAvif(data) || (data.Length > 2 && data[0] == 0x1F && data[1] == 0x8B))
             {
                 return null;
             }
 
-            // 3. Native GDI+ (TIFF, PNG, JPG, BMP, GIF)
+            // 3. Fast in-process Camera RAW embedded JPEG preview extraction (CR2/CR3/NEF/ARW/DNG/ORF/RW2/RAF/PEF)
+            if (LooksLikeCameraRaw(data))
+            {
+                byte[] rawPreview = ExtractLargestEmbeddedJpeg(data);
+                if (rawPreview != null)
+                {
+                    try
+                    {
+                        using (MemoryStream ms = new MemoryStream(rawPreview))
+                        using (Image img = Image.FromStream(ms, false, false))
+                        {
+                            return new Bitmap(img);
+                        }
+                    }
+                    catch { }
+                }
+            }
+
+            // 4. Native GDI+ (TIFF, PNG, JPG, BMP, GIF, ICO)
             try
             {
                 using (MemoryStream ms = new MemoryStream(data))
@@ -395,6 +413,63 @@ namespace KantuPro.ShellExtension
         {
             if (data.Length < 12) return false;
             return data[4] == 'f' && data[5] == 't' && data[6] == 'y' && data[7] == 'p';
+        }
+
+        private static bool LooksLikeCameraRaw(byte[] data)
+        {
+            if (data.Length < 16) return false;
+            // Canon CR2 ("II*\0" + "CR"), Nikon NEF / Sony ARW / DNG / PEF (TIFF header + large size), Fuji RAF ("FUJIFILM"), Olympus ORF ("IIRO"), Panasonic RW2 ("IIU\0")
+            if (IsAsciiPrefix(data, "FUJIFILM")) return true;
+            if (data[0] == 'I' && data[1] == 'I' && data[2] == 'R' && data[3] == 'O') return true;
+            if (data[0] == 'I' && data[1] == 'I' && data[2] == 0x55 && data[3] == 0x00) return true;
+            if (data[0] == 'I' && data[1] == 'I' && data[2] == 0x2A && data[3] == 0x00 && data[8] == 'C' && data[9] == 'R') return true;
+            if (data.Length > 512 * 1024 && ((data[0] == 'I' && data[1] == 'I' && data[2] == 42) || (data[0] == 'M' && data[1] == 'M' && data[3] == 42)))
+                return true;
+            return false;
+        }
+
+        private static byte[] ExtractLargestEmbeddedJpeg(byte[] buf)
+        {
+            // Scan first 6 MB for embedded JPEG preview (SOI FF D8 FF ... EOI FF D9)
+            int scanLimit = Math.Min(buf.Length - 4, 6 * 1024 * 1024);
+            int bestStart = -1;
+            int bestLen = 0;
+            int i = 16;
+            while (i < scanLimit)
+            {
+                if (buf[i] == 0xFF && buf[i + 1] == 0xD8 && buf[i + 2] == 0xFF)
+                {
+                    int j = i + 3;
+                    int endLimit = Math.Min(buf.Length - 1, i + 4 * 1024 * 1024);
+                    while (j < endLimit)
+                    {
+                        if (buf[j] == 0xFF && buf[j + 1] == 0xD9)
+                        {
+                            int len = (j + 2) - i;
+                            if (len > bestLen && len >= 4096)
+                            {
+                                bestStart = i;
+                                bestLen = len;
+                            }
+                            i = j + 2;
+                            break;
+                        }
+                        j++;
+                    }
+                    if (j >= endLimit) break;
+                }
+                else
+                {
+                    i++;
+                }
+            }
+            if (bestStart >= 0 && bestLen > 0)
+            {
+                byte[] jpg = new byte[bestLen];
+                Buffer.BlockCopy(buf, bestStart, jpg, 0, bestLen);
+                return jpg;
+            }
+            return null;
         }
 
         private static uint ReadUInt32BE(byte[] b, int o)
