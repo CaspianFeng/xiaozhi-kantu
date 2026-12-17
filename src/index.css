@@ -1,0 +1,1085 @@
+/* ==========================================================================
+   Apple macOS HIG + Liquid Glass Design System
+   Reference principles: dickwu/apple-design-skill & Duoasa/Liquid-Glass-Design-Spec
+   - Neutral graphite / alabaster surfaces (zero Tailwind slate/purple AI cast)
+   - Single restrained System Accent (#0A84FF Dark / #007AFF Light)
+   - Layer economy: single specular Liquid Glass shell for floating chrome
+   - Concentric geometry & tabular numerals for metadata
+   ========================================================================== */
+
+:root {
+  /* Dark Appearance — True Neutral macOS Obsidian & Graphite */
+  --bg-app: #161618;
+  --bg-canvas: #111113;
+  --bg-surface: #1e1e20;
+  --bg-surface-2: #28282b;
+  --bg-surface-elevated: rgba(34, 34, 37, 0.94);
+
+  /* Liquid Glass Floating Material */
+  --glass-bg: rgba(32, 32, 35, 0.72);
+  --glass-bg-strong: rgba(36, 36, 40, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), inset 0 -0.5px 0 rgba(0, 0, 0, 0.25);
+
+  /* Interactive Fill States */
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-pressed: rgba(255, 255, 255, 0.13);
+  --bg-active: rgba(10, 132, 255, 0.18);
+  --seg-bg: rgba(255, 255, 255, 0.06);
+  --seg-active: rgba(255, 255, 255, 0.14);
+
+  /* Hairline Borders */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Typography Hierarchy */
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.58);
+  --text-muted: rgba(255, 255, 255, 0.36);
+
+  /* Apple System Colors */
+  --accent: #0a84ff;
+  --accent-hover: #2994ff;
+  --accent-text: #409cff;
+  --wechat-green: #30d158;
+  --danger: #ff453a;
+  --warning: #ffd60a;
+
+  /* Elevation Shadows */
+  --shadow-glass: 0 12px 36px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+
+  /* Motion */
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='light'] {
+  /* Light Appearance — Clean macOS Alabaster & Frosted Glass */
+  --bg-app: #f5f5f7;
+  --bg-canvas: #ececef;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f2f2f5;
+  --bg-surface-elevated: rgba(255, 255, 255, 0.96);
+
+  --glass-bg: rgba(250, 250, 252, 0.76);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(0, 0, 0, 0.09);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -0.5px 0 rgba(0, 0, 0, 0.06);
+
+  --bg-hover: rgba(0, 0, 0, 0.055);
+  --bg-pressed: rgba(0, 0, 0, 0.09);
+  --bg-active: rgba(0, 122, 255, 0.12);
+  --seg-bg: rgba(0, 0, 0, 0.05);
+  --seg-active: #ffffff;
+
+  --border: rgba(0, 0, 0, 0.075);
+  --border-strong: rgba(0, 0, 0, 0.13);
+
+  --text-primary: rgba(0, 0, 0, 0.88);
+  --text-secondary: rgba(0, 0, 0, 0.55);
+  --text-muted: rgba(0, 0, 0, 0.34);
+
+  --accent: #007aff;
+  --accent-hover: #0066d6;
+  --accent-text: #007aff;
+  --wechat-green: #28cd41;
+  --danger: #ff3b30;
+  --warning: #ff9f0a;
+
+  --shadow-glass: 0 10px 30px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-size: 13px;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Native-feeling subtle range sliders */
+input[type='range'] {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+/* Minimal macOS-style scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(142, 142, 147, 0.34);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(142, 142, 147, 0.56);
+}
+
+/* Shell */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-app);
+  position: relative;
+}
+
+/* ==========================================================================
+   Unified macOS-style Titlebar (Calm, Whisper-Quiet, Tabular Metadata)
+   ========================================================================== */
+.titlebar {
+  height: 42px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 0 0 12px;
+  -webkit-app-region: drag;
+  user-select: none;
+  flex-shrink: 0;
+  z-index: 50;
+}
+
+.titlebar-left,
+.titlebar-center,
+.titlebar-right {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  -webkit-app-region: drag;
+}
+
+.titlebar button,
+.titlebar input,
+.titlebar select,
+.titlebar a {
+  -webkit-app-region: no-drag;
+}
+
+.titlebar-right {
+  justify-content: flex-end;
+}
+
+.titlebar-center {
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  max-width: 48vw;
+  padding: 0 12px;
+}
+
+.titlebar-doc-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.25;
+}
+
+.titlebar-doc-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  padding: 0 6px 0 2px;
+  -webkit-app-region: drag;
+}
+
+.app-brand-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+
+.pill-tag {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--seg-bg);
+  border: 0.5px solid var(--border);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pill-tag.accent {
+  background: var(--bg-active);
+  border-color: transparent;
+  color: var(--accent-text);
+}
+
+.tb-btn {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.16s var(--ease-apple), color 0.16s var(--ease-apple);
+}
+.tb-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.tb-btn:active:not(:disabled) {
+  background: var(--bg-pressed);
+}
+.tb-btn.active {
+  background: var(--bg-active);
+  color: var(--accent-text);
+}
+
+.win-ctrl {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: background 0.14s, color 0.14s;
+}
+.win-ctrl:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.win-ctrl.close:hover {
+  background: #e5484d;
+  color: #fff;
+}
+
+/* ==========================================================================
+   Main Canvas Workspace
+   ========================================================================== */
+.workspace {
+  flex: 1;
+  display: flex;
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas-stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.canvas-stage.bg-dark {
+  background: var(--bg-canvas);
+}
+.canvas-stage.bg-light {
+  background: #ececef;
+}
+.canvas-stage.bg-checker {
+  background-color: #1c1c1e;
+  background-image: linear-gradient(45deg, #262629 25%, transparent 25%),
+    linear-gradient(-45deg, #262629 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #262629 75%),
+    linear-gradient(-45deg, transparent 75%, #262629 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+[data-theme='light'] .canvas-stage.bg-checker {
+  background-color: #f4f4f6;
+  background-image: linear-gradient(45deg, #e2e2e7 25%, transparent 25%),
+    linear-gradient(-45deg, #e2e2e7 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e2e2e7 75%),
+    linear-gradient(-45deg, transparent 75%, #e2e2e7 75%);
+}
+
+/* Subtle Liquid Glass Prev / Next Chevrons */
+.nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-apple), transform 0.2s var(--ease-apple), background 0.16s;
+  z-index: 20;
+}
+.canvas-stage:hover .nav-arrow {
+  opacity: 0.85;
+}
+.nav-arrow:hover {
+  opacity: 1 !important;
+  background: var(--glass-bg-strong);
+  transform: translateY(-50%) scale(1.06);
+}
+.nav-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+.nav-arrow.left {
+  left: 18px;
+}
+.nav-arrow.right {
+  right: 18px;
+}
+
+/* Quiet Zoom HUD */
+.zoom-hud {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 8px 18px;
+  border-radius: 99px;
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+  pointer-events: none;
+  z-index: 35;
+}
+
+/* Bird's-Eye Navigator */
+.birdseye-box {
+  position: absolute;
+  right: 18px;
+  bottom: 82px;
+  width: 168px;
+  height: 118px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: crosshair;
+}
+
+.birdseye-viewport {
+  position: absolute;
+  border: 1.5px solid var(--accent);
+  background: rgba(10, 132, 255, 0.14);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+  pointer-events: none;
+}
+
+/* Stacked Top Floating Capsules Container */
+.canvas-top-stack {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 28;
+  pointer-events: none;
+  max-width: calc(100% - 36px);
+}
+.canvas-top-stack > * {
+  pointer-events: auto;
+}
+
+/* Floating Liquid Glass Top Capsule (PDF / GIF / PSD / Color Picker) */
+.page-pill {
+  background: var(--glass-bg);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-radius: 99px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Liquid Glass Floating Bottom Dock (Calm Monochrome + Single System Blue)
+   ========================================================================== */
+.bottom-toolbar-wrap {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: 96%;
+}
+
+.bottom-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  border-radius: 99px;
+  background: var(--glass-bg);
+  border: 0.5px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+}
+
+.tool-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 9px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.16s var(--ease-apple), color 0.16s, transform 0.12s var(--ease-apple);
+  white-space: nowrap;
+}
+.tool-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.tool-btn:active:not(:disabled) {
+  transform: scale(0.95);
+  background: var(--bg-pressed);
+}
+.tool-btn.active,
+.tool-btn.primary {
+  background: var(--bg-active);
+  color: var(--accent-text);
+}
+.tool-btn.active:hover:not(:disabled),
+.tool-btn.primary:hover:not(:disabled) {
+  background: rgba(10, 132, 255, 0.25);
+}
+.tool-btn.danger:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.16);
+  color: var(--danger);
+}
+
+.tool-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-strong);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+/* Liquid Glass Popover Menu (macOS Menu Sheet) */
+.apple-menu {
+  position: absolute;
+  bottom: 44px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: var(--shadow-lg), var(--glass-specular);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  z-index: 60;
+}
+
+.apple-menu-item {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+.apple-menu-item:hover:not(:disabled) {
+  background: var(--accent);
+  color: #ffffff;
+}
+.apple-menu-item:hover:not(:disabled) svg {
+  color: #ffffff !important;
+}
+.apple-menu-sep {
+  height: 0.5px;
+  background: var(--border-strong);
+  margin: 4px 8px;
+}
+
+/* ==========================================================================
+   Photos-Style Bottom Filmstrip
+   ========================================================================== */
+.filmstrip-header {
+  height: 28px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.filmstrip {
+  height: 84px;
+  background: var(--bg-surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-shrink: 0;
+}
+
+.thumb-card {
+  width: 64px;
+  height: 64px;
+  border-radius: 9px;
+  border: 2px solid transparent;
+  background: var(--bg-surface-2);
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease-apple), transform 0.16s var(--ease-apple), opacity 0.16s;
+  opacity: 0.78;
+}
+.thumb-card:hover {
+  opacity: 1;
+}
+.thumb-card.active {
+  opacity: 1;
+  border-color: var(--accent);
+  transform: scale(1.04);
+}
+.thumb-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.thumb-ext-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 8.5px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(6px);
+  color: rgba(255, 255, 255, 0.92);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ==========================================================================
+   macOS Inspector Sidebar (检查器)
+   ========================================================================== */
+.info-sidebar {
+  width: 288px;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+  z-index: 25;
+}
+.info-sidebar-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+.info-sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.info-section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5.5px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 12px;
+}
+.info-row:last-child {
+  border-bottom: none;
+}
+.info-row .label {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+.info-row .val {
+  color: var(--text-primary);
+  text-align: right;
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Calm Apple Preview Empty State (Zero AI Slop)
+   ========================================================================== */
+.welcome-card {
+  max-width: 440px;
+  width: 90%;
+  padding: 36px 28px;
+  border-radius: 20px;
+  background: transparent;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.welcome-emblem {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 0.5px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   Apple Sheet Modal System (Concentric Radii, Hairline Chrome)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+.modal-panel {
+  background: var(--bg-surface-elevated);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg), var(--glass-specular);
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-header {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 12px;
+}
+.modal-body {
+  padding: 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+/* Apple Segmented Control */
+.apple-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--seg-bg);
+  border: 0.5px solid var(--border);
+  gap: 2px;
+}
+.apple-seg-item {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6.5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.16s var(--ease-apple), color 0.16s, box-shadow 0.16s;
+  white-space: nowrap;
+}
+.apple-seg-item:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+.apple-seg-item.active {
+  background: var(--seg-active);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+/* Apple Form Controls */
+.btn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.14s var(--ease-apple), transform 0.1s var(--ease-apple), opacity 0.14s;
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn-success {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-success:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.btn-secondary {
+  background: var(--bg-surface-2);
+  border: 0.5px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.btn-danger {
+  background: rgba(255, 69, 58, 0.14);
+  color: var(--danger);
+  border: 0.5px solid rgba(255, 69, 58, 0.28);
+}
+.btn-danger:hover:not(:disabled) {
+  background: rgba(255, 69, 58, 0.22);
+}
+
+.field-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 5px;
+}
+.input,
+.select,
+.textarea {
+  width: 100%;
+  background: var(--bg-surface-2);
+  border: 0.5px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6.5px 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
+}
+.textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.55;
+}
+
+/* ==========================================================================
+   Annotation Editor Overlay (Refined Apple Markup + WeChat Efficiency)
+   ========================================================================== */
+.editor-overlay {
+  position: fixed;
+  inset: 42px 0 0 0;
+  background: var(--bg-canvas);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+}
+.editor-canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 108px 24px;
+}
+.wechat-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 0.5px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: var(--shadow-lg), var(--glass-specular);
+  z-index: 90;
+  max-width: 96vw;
+}
+.wechat-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.wechat-tool {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  transition: background 0.14s, color 0.14s;
+}
+.wechat-tool:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.wechat-tool.active {
+  background: var(--bg-active);
+  color: var(--accent-text);
+}
+.color-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  transition: transform 0.14s var(--ease-apple);
+}
+.color-dot:hover {
+  transform: scale(1.16);
+}
+.color-dot.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* Quiet Apple Toast Pill */
+.toast {
+  position: fixed;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 99px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(24px) saturate(180%);
+  color: var(--text-primary);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), var(--glass-specular);
+  font-size: 12.5px;
+  font-weight: 500;
+  z-index: 200;
+  pointer-events: none;
+}
+
+/* Drop overlay */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(12px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.drop-overlay-inner {
+  padding: 28px 48px;
+  border-radius: 20px;
+  border: 1.5px dashed var(--accent);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Split compare slider */
+.compare-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  border: 0.5px solid var(--border-strong);
+  user-select: none;
+}
+
+/* Native PDF selectable text highlight */
+.pdf-text-layer span::selection {
+  background: rgba(10, 132, 255, 0.34);
+  color: transparent;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive compact toolbar labels on narrower windows (e.g. 920px–1080px) */
+@media (max-width: 1080px) {
+  .bottom-toolbar .tool-btn span {
+    display: none;
+  }
+  .bottom-toolbar .tool-btn {
+    padding: 0 7px;
+  }
+}

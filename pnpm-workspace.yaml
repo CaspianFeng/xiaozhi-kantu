@@ -1,0 +1,6 @@
+allowBuilds:
+  electron: true
+  sharp: true
+  esbuild: true
+  onnxruntime-node: true
+  electron-winstaller: false

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+dist-electron/
+release/
+
+# Local compiled binaries & machine-specific config
+*.exe
+*.bat
+*.dll
+native/thumbnail-handler/handler-config.txt
+
+# Local test/dev folders & logs
+sample-gallery/
+scripts/
+smoke-result.txt
+*.log
+.env
+.env.*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
