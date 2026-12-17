@@ -11,11 +11,24 @@ if (Test-Path $clsidKey) {
 
 $extensions = @(".psd", ".psb", ".ai", ".pdf", ".svg", ".webp", ".heic", ".heif", ".tif", ".tiff", ".avif", ".tga")
 foreach ($ext in $extensions) {
-  $extShellEx = "HKCU:\Software\Classes\$ext\ShellEx\$thumbHandlerGuid"
-  if (Test-Path $extShellEx) {
-    $val = (Get-ItemProperty -Path $extShellEx -ErrorAction SilentlyContinue)."(default)"
+  foreach ($base in @("HKCU:\Software\Classes\$ext", "HKCU:\Software\Classes\SystemFileAssociations\$ext")) {
+    $extShellEx = "$base\ShellEx\$thumbHandlerGuid"
+    if (Test-Path $extShellEx) {
+      $val = (Get-ItemProperty -Path $extShellEx -ErrorAction SilentlyContinue)."(default)"
+      if ($val -eq $clsid) {
+        Remove-Item -Path $extShellEx -Recurse -Force
+      }
+    }
+  }
+}
+
+# Remove any HKCU ProgId ShellEx bindings pointing to our CLSID
+Get-ChildItem "HKCU:\Software\Classes" -ErrorAction SilentlyContinue | ForEach-Object {
+  $p = Join-Path $_.PSPath "ShellEx\$thumbHandlerGuid"
+  if (Test-Path $p) {
+    $val = (Get-ItemProperty -Path $p -ErrorAction SilentlyContinue)."(default)"
     if ($val -eq $clsid) {
-      Remove-Item -Path $extShellEx -Recurse -Force
+      Remove-Item -Path $p -Recurse -Force
     }
   }
 }

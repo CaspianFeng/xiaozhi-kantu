@@ -100,6 +100,30 @@ async function main() {
   }
 
   if (ext === '.psd' || ext === '.psb') {
+    // 1. Try ag-psd first (handles real-world Photoshop CC, CMYK, 16-bit, groups)
+    try {
+      const agPsd = require(path.join(rootDir, 'node_modules', 'ag-psd'));
+      agPsd.initializeCanvas(
+        (w, h) => ({ width: w, height: h }),
+        (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) })
+      );
+      const parsed = agPsd.readPsd(buf, { useImageData: true, skipLayerImageData: true, throwForMissingFeatures: false });
+      if (parsed && parsed.imageData && parsed.imageData.data && parsed.width > 0 && parsed.height > 0) {
+        const rgba = Buffer.from(
+          parsed.imageData.data.buffer,
+          parsed.imageData.data.byteOffset,
+          parsed.imageData.data.byteLength
+        );
+        await sharp(rgba, { raw: { width: parsed.imageData.width || parsed.width, height: parsed.imageData.height || parsed.height, channels: 4 } })
+          .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+          .png()
+          .toFile(outputPath);
+        return;
+      }
+    } catch {
+      // fall through to @webtoon/psd
+    }
+
     try {
       const psdEntryUrl = require('url').pathToFileURL(
         path.join(rootDir, 'node_modules', '@webtoon', 'psd', 'dist', 'index.js')
@@ -119,7 +143,7 @@ async function main() {
       // Fallback: extract embedded JPEG thumbnail from 8BIM resource
       const start = buf.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
       if (start >= 0) {
-        const end = buf.indexOf(Buffer.from([0xff, 0xd9]), start + 3);
+        const end = buf.lastIndexOf(Buffer.from([0xff, 0xd9]));
         if (end > start) {
           await sharp(buf.subarray(start, end + 2))
             .resize(size, size, { fit: 'inside', withoutEnlargement: true })

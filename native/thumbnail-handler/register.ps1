@@ -19,8 +19,8 @@ $inprocKey = "$clsidKey\InprocServer32"
 
 New-Item -Path $clsidKey -Force | Out-Null
 Set-ItemProperty -Path $clsidKey -Name "(default)" -Value "KantuPro.ShellExtension.KantuThumbnailProvider"
-# DisableProcessIsolation=0 allows standard Explorer surrogate hosting safely
-Set-ItemProperty -Path $clsidKey -Name "DisableProcessIsolation" -Value 0 -Type DWord
+# DisableProcessIsolation=1 allows .NET COM thumbnail handler & Node helper to run cleanly outside AppContainer
+Set-ItemProperty -Path $clsidKey -Name "DisableProcessIsolation" -Value 1 -Type DWord
 
 New-Item -Path $inprocKey -Force | Out-Null
 Set-ItemProperty -Path $inprocKey -Name "(default)" -Value "mscoree.dll"
@@ -30,11 +30,37 @@ Set-ItemProperty -Path $inprocKey -Name "Assembly" -Value "KantuThumbnailHandler
 Set-ItemProperty -Path $inprocKey -Name "RuntimeVersion" -Value "v4.0.30319"
 Set-ItemProperty -Path $inprocKey -Name "CodeBase" -Value $codeBase
 
+# Helper: bind ONLY IThumbnailProvider ShellEx without changing the user's default Open-With program (e.g. Photoshop/AI/Acrobat)
+function Bind-ThumbnailProvider([string]$classPath) {
+  $shellExPath = "$classPath\ShellEx\$thumbHandlerGuid"
+  New-Item -Path $shellExPath -Force | Out-Null
+  Set-ItemProperty -Path $shellExPath -Name "(default)" -Value $clsid
+}
+
 $extensions = @(".psd", ".psb", ".ai", ".pdf", ".svg", ".webp", ".heic", ".heif", ".tif", ".tiff", ".avif", ".tga")
+$genericHtmlProgIds = @("MSEdgeHTM", "ChromeHTML", "FirefoxHTML", "IE.AssocFile.HTM", "Applications\msedge.exe")
+
 foreach ($ext in $extensions) {
-  $extShellEx = "HKCU:\Software\Classes\$ext\ShellEx\$thumbHandlerGuid"
-  New-Item -Path $extShellEx -Force | Out-Null
-  Set-ItemProperty -Path $extShellEx -Name "(default)" -Value $clsid
+  # 1. Extension root & SystemFileAssociations (fallback when no ProgId overrides)
+  Bind-ThumbnailProvider "HKCU:\Software\Classes\$ext"
+  Bind-ThumbnailProvider "HKCU:\Software\Classes\SystemFileAssociations\$ext"
+
+  # 2. If Windows UserChoice points to a dedicated app ProgId (e.g. Photoshop.Image.25, Adobe.Illustrator.28, MSEdgePDF),
+  #    override ONLY its thumbnail provider in HKCU so Explorer shows thumbnails while double-click STILL opens Photoshop/etc.!
+  $uc = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\$ext\UserChoice" -ErrorAction SilentlyContinue).ProgId
+  if ($uc -and ($genericHtmlProgIds -notcontains $uc) -and ($uc -notmatch 'HTML$')) {
+    Bind-ThumbnailProvider "HKCU:\Software\Classes\$uc"
+  }
+}
+
+# 3. Also bind installed Photoshop / Illustrator / Acrobat ProgIds proactively so switching default app to PS/AI keeps thumbnails working
+$proactiveProgIds = @(
+  Get-ChildItem "Registry::HKEY_CLASSES_ROOT" -ErrorAction SilentlyContinue |
+    Where-Object { $_.PSChildName -match '^(Photoshop\.Image(\.\d+)?|Photoshop\.LargeDocumentFormat(\.\d+)?|Adobe\.Illustrator(\.\d+)?|AcroExch\.Document(\.DC)?|MSEdgePDF)$' } |
+    Select-Object -ExpandProperty PSChildName
+)
+foreach ($pidName in ($proactiveProgIds | Select-Object -Unique)) {
+  Bind-ThumbnailProvider "HKCU:\Software\Classes\$pidName"
 }
 
 # Notify Windows Explorer to refresh shell associations & thumbnails immediately
